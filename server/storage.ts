@@ -57,15 +57,19 @@ export class DatabaseStorage implements IStorage {
   async createInitiative(insertInitiative: InsertInitiative): Promise<Initiative> {
     const [initiative] = await db
       .insert(initiatives)
-      .values(insertInitiative)
+      .values(insertInitiative as any)
       .returning();
     return initiative;
   }
 
   async updateInitiative(id: string, updates: UpdateInitiative): Promise<Initiative | undefined> {
+    const updateData = {
+      ...updates,
+      updatedAt: new Date(),
+    } as any;
     const [updated] = await db
       .update(initiatives)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(initiatives.id, id))
       .returning();
     return updated || undefined;
@@ -73,7 +77,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteInitiative(id: string): Promise<boolean> {
     const result = await db.delete(initiatives).where(eq(initiatives.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 }
 
