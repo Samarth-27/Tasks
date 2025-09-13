@@ -7,6 +7,7 @@ import { SortableInitiativeCard } from "./SortableInitiativeCard";
 
 interface QuarterColumnProps {
   quarter: string;
+  quarterId: string;
   quarterLabel: string;
   initiatives: Initiative[];
   onAddInitiative?: (quarter: string) => void;
@@ -16,6 +17,7 @@ interface QuarterColumnProps {
 
 export function QuarterColumn({ 
   quarter, 
+  quarterId,
   quarterLabel, 
   initiatives, 
   onAddInitiative,
@@ -31,6 +33,7 @@ export function QuarterColumn({
       <CardHeader className="pb-4">
         <QuarterHeader
           quarter={quarter}
+          quarterId={quarterId}
           quarterLabel={quarterLabel}
           initiativeCount={initiatives.length}
           onAddInitiative={onAddInitiative}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { DndContext, DragEndEvent, DragOverEvent, DragStartEvent, DragOverlay } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import { QuarterColumn } from "./QuarterColumn";
@@ -7,6 +8,7 @@ import { AddInitiativeDialog } from "./AddInitiativeDialog";
 import { EditInitiativeDialog } from "./EditInitiativeDialog";
 import { type Priority } from "./PriorityBadge";
 import { type Team } from "./TeamBadge";
+import { type Quarter } from "@shared/schema";
 
 interface RoadmapTimelineProps {
   initiatives: Initiative[];
@@ -31,13 +33,11 @@ export function RoadmapTimeline({
   const [selectedInitiative, setSelectedInitiative] = useState<Initiative | null>(null);
   const [activeInitiative, setActiveInitiative] = useState<Initiative | null>(null);
 
-  // todo: remove mock functionality - quarters should come from props or config
-  const quarters = [
-    { id: "q1-2024", label: "Q1 2024" },
-    { id: "q2-2024", label: "Q2 2024" },
-    { id: "q3-2024", label: "Q3 2024" },
-    { id: "q4-2024", label: "Q4 2024" },
-  ];
+  // Fetch quarters from API
+  const { data: quarters = [] } = useQuery({
+    queryKey: ["/api/quarters"],
+    queryFn: () => fetch("/api/quarters").then((res) => res.json()) as Promise<Quarter[]>,
+  });
 
   const handleAddInitiative = (quarter: string) => {
     setSelectedQuarter(quarter);
@@ -75,8 +75,8 @@ export function RoadmapTimeline({
     }
   };
 
-  const getInitiativesForQuarter = (quarterId: string) => {
-    return initiatives.filter(init => init.quarter === quarterId);
+  const getInitiativesForQuarter = (quarterName: string) => {
+    return initiatives.filter(init => init.quarter === quarterName);
   };
 
   function handleDragStart(event: DragStartEvent) {
@@ -172,9 +172,10 @@ export function RoadmapTimeline({
           {quarters.map((quarter) => (
             <QuarterColumn
               key={quarter.id}
-              quarter={quarter.id}
+              quarter={quarter.name}
+              quarterId={quarter.id}
               quarterLabel={quarter.label}
-              initiatives={getInitiativesForQuarter(quarter.id)}
+              initiatives={getInitiativesForQuarter(quarter.name)}
               onAddInitiative={handleAddInitiative}
               onEditInitiative={handleEditInitiative}
               onUpdateQuarter={onUpdateQuarter}

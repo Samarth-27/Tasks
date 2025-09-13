@@ -136,11 +136,30 @@ function RoadmapPage() {
         onCreateInitiative={handleCreateInitiative}
         onUpdateInitiative={handleUpdateInitiative}
         onDeleteInitiative={handleDeleteInitiative}
-        onUpdateQuarter={(quarterId, newLabel) => {
-          toast({
-            title: "Quarter updated",
-            description: `Quarter renamed to "${newLabel}".`,
-          });
+        onUpdateQuarter={async (quarterId, newLabel) => {
+          try {
+            const response = await fetch(`/api/quarters/${quarterId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ label: newLabel }),
+            });
+            
+            if (!response.ok) throw new Error('Failed to update quarter');
+            
+            // Invalidate and refetch quarters
+            queryClient.invalidateQueries({ queryKey: ["/api/quarters"] });
+            
+            toast({
+              title: "Quarter updated",
+              description: `Quarter renamed to "${newLabel}".`,
+            });
+          } catch (error) {
+            toast({
+              title: "Error",
+              description: "Failed to update quarter. Please try again.",
+              variant: "destructive",
+            });
+          }
         }}
       />
     </div>

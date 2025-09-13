@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertInitiativeSchema, updateInitiativeSchema } from "@shared/schema";
+import { insertInitiativeSchema, updateInitiativeSchema, insertQuarterSchema, updateQuarterSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -83,6 +83,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting initiative:", error);
       res.status(500).json({ error: "Failed to delete initiative" });
+    }
+  });
+
+  // QUARTER ROUTES
+
+  // Get all quarters
+  app.get("/api/quarters", async (req, res) => {
+    try {
+      const quarters = await storage.getAllQuarters();
+      res.json(quarters);
+    } catch (error) {
+      console.error("Error fetching quarters:", error);
+      res.status(500).json({ error: "Failed to fetch quarters" });
+    }
+  });
+
+  // Get quarter by ID
+  app.get("/api/quarters/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const quarter = await storage.getQuarter(id);
+      
+      if (!quarter) {
+        return res.status(404).json({ error: "Quarter not found" });
+      }
+      
+      res.json(quarter);
+    } catch (error) {
+      console.error("Error fetching quarter:", error);
+      res.status(500).json({ error: "Failed to fetch quarter" });
+    }
+  });
+
+  // Create new quarter
+  app.post("/api/quarters", async (req, res) => {
+    try {
+      const validatedData = insertQuarterSchema.parse(req.body);
+      const quarter = await storage.createQuarter(validatedData);
+      res.status(201).json(quarter);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      console.error("Error creating quarter:", error);
+      res.status(500).json({ error: "Failed to create quarter" });
+    }
+  });
+
+  // Update quarter
+  app.put("/api/quarters/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = updateQuarterSchema.parse(req.body);
+      const updated = await storage.updateQuarter(id, validatedData);
+      
+      if (!updated) {
+        return res.status(404).json({ error: "Quarter not found" });
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid data", details: error.errors });
+      }
+      console.error("Error updating quarter:", error);
+      res.status(500).json({ error: "Failed to update quarter" });
+    }
+  });
+
+  // Delete quarter
+  app.delete("/api/quarters/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteQuarter(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Quarter not found" });
+      }
+      
+      res.json({ message: "Quarter deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting quarter:", error);
+      res.status(500).json({ error: "Failed to delete quarter" });
     }
   });
 

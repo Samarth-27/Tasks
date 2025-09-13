@@ -5,6 +5,7 @@ import { Plus, Edit2, Check, X } from "lucide-react";
 
 interface QuarterHeaderProps {
   quarter: string;
+  quarterId: string;
   quarterLabel: string;
   initiativeCount: number;
   onAddInitiative?: (quarter: string) => void;
@@ -13,6 +14,7 @@ interface QuarterHeaderProps {
 
 export function QuarterHeader({ 
   quarter, 
+  quarterId,
   quarterLabel, 
   initiativeCount, 
   onAddInitiative,
@@ -28,7 +30,8 @@ export function QuarterHeader({
 
   const handleSaveEdit = () => {
     if (editLabel.trim() && editLabel !== quarterLabel) {
-      onUpdateQuarter?.(quarter, editLabel.trim());
+      // Use the quarter ID for the update
+      onUpdateQuarter?.(quarterId, editLabel.trim());
     }
     setIsEditing(false);
   };
