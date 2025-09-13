@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontal, GripVertical } from "lucide-react";
 import { PriorityBadge, type Priority } from "./PriorityBadge";
 import { TeamBadge, type Team } from "./TeamBadge";
+import { StatusBadge, type Status } from "./StatusBadge";
 import { type Initiative } from "@shared/schema";
 
 interface InitiativeCardProps {
@@ -37,6 +38,7 @@ export function InitiativeCard({
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <PriorityBadge priority={initiative.priority} />
             <TeamBadge team={initiative.team} />
+            <StatusBadge status={initiative.status} />
           </div>
         </div>
         <Button

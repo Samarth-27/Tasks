@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { type Priority } from "./PriorityBadge";
 import { type Team } from "./TeamBadge";
+import { type Status } from "./StatusBadge";
 import { type Initiative } from "@shared/schema";
 
 interface EditInitiativeDialogProps {
@@ -19,6 +20,7 @@ interface EditInitiativeDialogProps {
     priority?: Priority;
     team?: Team;
     quarter?: string;
+    status?: Status;
   }) => void;
   onDelete?: (id: string) => void;
 }
@@ -35,6 +37,7 @@ export function EditInitiativeDialog({
   const [priority, setPriority] = useState<Priority>("medium");
   const [team, setTeam] = useState<Team>("engineering");
   const [quarter, setQuarter] = useState("");
+  const [status, setStatus] = useState<Status>("not_started");
 
   // Reset form when initiative changes
   useEffect(() => {
@@ -44,6 +47,7 @@ export function EditInitiativeDialog({
       setPriority(initiative.priority);
       setTeam(initiative.team);
       setQuarter(initiative.quarter);
+      setStatus(initiative.status);
     }
   }, [initiative]);
 
@@ -57,6 +61,7 @@ export function EditInitiativeDialog({
       priority,
       team,
       quarter,
+      status,
     });
 
     onOpenChange(false);
@@ -78,6 +83,7 @@ export function EditInitiativeDialog({
       setPriority(initiative.priority);
       setTeam(initiative.team);
       setQuarter(initiative.quarter);
+      setStatus(initiative.status);
     }
     onOpenChange(false);
   };
@@ -146,19 +152,35 @@ export function EditInitiativeDialog({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-quarter">Quarter</Label>
-            <Select value={quarter} onValueChange={setQuarter}>
-              <SelectTrigger data-testid="select-edit-quarter">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="q1-2024">Q1 2024</SelectItem>
-                <SelectItem value="q2-2024">Q2 2024</SelectItem>
-                <SelectItem value="q3-2024">Q3 2024</SelectItem>
-                <SelectItem value="q4-2024">Q4 2024</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-quarter">Quarter</Label>
+              <Select value={quarter} onValueChange={setQuarter}>
+                <SelectTrigger data-testid="select-edit-quarter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="q1-2024">Q1 2024</SelectItem>
+                  <SelectItem value="q2-2024">Q2 2024</SelectItem>
+                  <SelectItem value="q3-2024">Q3 2024</SelectItem>
+                  <SelectItem value="q4-2024">Q4 2024</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-status">Status</Label>
+              <Select value={status} onValueChange={(value: Status) => setStatus(value)}>
+                <SelectTrigger data-testid="select-edit-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="not_started">Not Started</SelectItem>
+                  <SelectItem value="in_progress">In Progress</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="flex justify-between pt-4">

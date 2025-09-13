@@ -14,6 +14,7 @@ interface RoadmapTimelineProps {
   onCreateInitiative?: (initiative: any) => void;
   onUpdateInitiative?: (id: string, updates: any) => void;
   onDeleteInitiative?: (id: string) => void;
+  onUpdateQuarter?: (quarterId: string, newLabel: string) => void;
 }
 
 export function RoadmapTimeline({ 
@@ -21,7 +22,8 @@ export function RoadmapTimeline({
   onInitiativesChange, 
   onCreateInitiative,
   onUpdateInitiative,
-  onDeleteInitiative 
+  onDeleteInitiative,
+  onUpdateQuarter 
 }: RoadmapTimelineProps) {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -175,6 +177,7 @@ export function RoadmapTimeline({
               initiatives={getInitiativesForQuarter(quarter.id)}
               onAddInitiative={handleAddInitiative}
               onEditInitiative={handleEditInitiative}
+              onUpdateQuarter={onUpdateQuarter}
             />
           ))}
         </div>

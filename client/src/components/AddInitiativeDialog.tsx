@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { type Priority } from "./PriorityBadge";
 import { type Team } from "./TeamBadge";
+import { type Status } from "./StatusBadge";
 
 interface AddInitiativeDialogProps {
   open: boolean;
@@ -18,6 +19,7 @@ interface AddInitiativeDialogProps {
     priority: Priority;
     team: Team;
     quarter: string;
+    status: Status;
   }) => void;
 }
 
@@ -26,6 +28,7 @@ export function AddInitiativeDialog({ open, onOpenChange, quarter, onAdd }: AddI
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
   const [team, setTeam] = useState<Team>("engineering");
+  const [status, setStatus] = useState<Status>("not_started");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +40,7 @@ export function AddInitiativeDialog({ open, onOpenChange, quarter, onAdd }: AddI
       priority,
       team,
       quarter,
+      status,
     });
 
     // Reset form
@@ -44,6 +48,7 @@ export function AddInitiativeDialog({ open, onOpenChange, quarter, onAdd }: AddI
     setDescription("");
     setPriority("medium");
     setTeam("engineering");
+    setStatus("not_started");
     onOpenChange(false);
   };
 
@@ -52,6 +57,7 @@ export function AddInitiativeDialog({ open, onOpenChange, quarter, onAdd }: AddI
     setDescription("");
     setPriority("medium");
     setTeam("engineering");
+    setStatus("not_started");
     onOpenChange(false);
   };
 
@@ -115,6 +121,20 @@ export function AddInitiativeDialog({ open, onOpenChange, quarter, onAdd }: AddI
                 </SelectContent>
               </Select>
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select value={status} onValueChange={(value: Status) => setStatus(value)}>
+              <SelectTrigger data-testid="select-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="not_started">Not Started</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex justify-end gap-2 pt-4">

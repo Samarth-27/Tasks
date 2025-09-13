@@ -136,6 +136,12 @@ function RoadmapPage() {
         onCreateInitiative={handleCreateInitiative}
         onUpdateInitiative={handleUpdateInitiative}
         onDeleteInitiative={handleDeleteInitiative}
+        onUpdateQuarter={(quarterId, newLabel) => {
+          toast({
+            title: "Quarter updated",
+            description: `Quarter renamed to "${newLabel}".`,
+          });
+        }}
       />
     </div>
   );

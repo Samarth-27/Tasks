@@ -1,7 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { InitiativeCard, type Initiative } from "./InitiativeCard";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { QuarterHeader } from "./QuarterHeader";
+import { type Initiative } from "@shared/schema";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { SortableInitiativeCard } from "./SortableInitiativeCard";
@@ -12,6 +11,7 @@ interface QuarterColumnProps {
   initiatives: Initiative[];
   onAddInitiative?: (quarter: string) => void;
   onEditInitiative?: (initiative: Initiative) => void;
+  onUpdateQuarter?: (quarterId: string, newLabel: string) => void;
 }
 
 export function QuarterColumn({ 
@@ -19,31 +19,23 @@ export function QuarterColumn({
   quarterLabel, 
   initiatives, 
   onAddInitiative,
-  onEditInitiative 
+  onEditInitiative,
+  onUpdateQuarter 
 }: QuarterColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: quarter,
   });
 
   return (
-    <Card className="flex-1 min-w-80" data-testid={`column-quarter-${quarter}`}>
+    <Card className="flex-1 min-w-80 group" data-testid={`column-quarter-${quarter}`}>
       <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold" data-testid={`text-quarter-${quarter}`}>
-            {quarterLabel}
-          </CardTitle>
-          <Button
-            size="sm"
-            onClick={() => onAddInitiative?.(quarter)}
-            data-testid={`button-add-initiative-${quarter}`}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Initiative
-          </Button>
-        </div>
-        <div className="text-sm text-muted-foreground" data-testid={`text-count-${quarter}`}>
-          {initiatives.length} initiative{initiatives.length !== 1 ? 's' : ''}
-        </div>
+        <QuarterHeader
+          quarter={quarter}
+          quarterLabel={quarterLabel}
+          initiativeCount={initiatives.length}
+          onAddInitiative={onAddInitiative}
+          onUpdateQuarter={onUpdateQuarter}
+        />
       </CardHeader>
       <CardContent>
         <div
