@@ -3,15 +3,7 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontal, GripVertical } from "lucide-react";
 import { PriorityBadge, type Priority } from "./PriorityBadge";
 import { TeamBadge, type Team } from "./TeamBadge";
-
-export interface Initiative {
-  id: string;
-  title: string;
-  description: string;
-  priority: Priority;
-  team: Team;
-  quarter: string;
-}
+import { type Initiative } from "@shared/schema";
 
 interface InitiativeCardProps {
   initiative: Initiative;

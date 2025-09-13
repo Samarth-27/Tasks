@@ -3,53 +3,84 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useState } from "react";
 import { RoadmapTimeline } from "@/components/RoadmapTimeline";
-import { type Initiative } from "@/components/InitiativeCard";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest } from "./lib/queryClient";
+import { type Initiative } from "@shared/schema";
 import NotFound from "@/pages/not-found";
 
 function RoadmapPage() {
-  // todo: remove mock functionality - should be loaded from backend
-  const [initiatives, setInitiatives] = useState<Initiative[]>([
-    {
-      id: "init-1",
-      title: "Mobile App Redesign",
-      description: "Complete redesign of the mobile application with focus on user experience and accessibility improvements.",
-      priority: "high",
-      team: "design", 
-      quarter: "q1-2024"
+  const { data: initiatives = [], isLoading } = useQuery({
+    queryKey: ["/api/initiatives"],
+    queryFn: () => fetch("/api/initiatives").then((res) => res.json()) as Promise<Initiative[]>,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch("/api/initiatives", {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) throw new Error('Failed to create initiative');
+      return response.json();
     },
-    {
-      id: "init-2", 
-      title: "API Performance Optimization",
-      description: "Optimize database queries and implement caching to improve API response times by 50%.",
-      priority: "medium",
-      team: "engineering",
-      quarter: "q1-2024"
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/initiatives"] });
     },
-    {
-      id: "init-3",
-      title: "Customer Onboarding Campaign", 
-      description: "Launch email marketing campaign to improve new customer activation rates.",
-      priority: "medium",
-      team: "marketing",
-      quarter: "q2-2024"
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, ...data }: any) => {
+      const response = await fetch(`/api/initiatives/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!response.ok) throw new Error('Failed to update initiative');
+      return response.json();
     },
-    {
-      id: "init-4",
-      title: "Sales Dashboard Integration",
-      description: "Integrate CRM data with analytics dashboard for real-time sales tracking.",
-      priority: "low",
-      team: "sales",
-      quarter: "q3-2024"
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/initiatives"] });
+    },
+  });
+
+  const handleCreateInitiative = (newInitiative: any) => {
+    createMutation.mutate(newInitiative);
+  };
+
+  const handleUpdateInitiative = (id: string, updates: any) => {
+    updateMutation.mutate({ id, ...updates });
+  };
+
+  const handleInitiativesChange = (updatedInitiatives: Initiative[]) => {
+    // For drag and drop, we need to update quarters for moved initiatives
+    const currentData = initiatives;
+    
+    for (const updated of updatedInitiatives) {
+      const current = currentData.find(init => init.id === updated.id);
+      if (current && current.quarter !== updated.quarter) {
+        handleUpdateInitiative(updated.id, { quarter: updated.quarter });
+      }
     }
-  ]);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-muted-foreground">Loading roadmap...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-6">
       <RoadmapTimeline 
         initiatives={initiatives}
-        onInitiativesChange={setInitiatives}
+        onInitiativesChange={handleInitiativesChange}
+        onCreateInitiative={handleCreateInitiative}
       />
     </div>
   );

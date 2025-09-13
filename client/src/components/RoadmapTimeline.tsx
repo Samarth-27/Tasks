@@ -10,9 +10,10 @@ import { type Team } from "./TeamBadge";
 interface RoadmapTimelineProps {
   initiatives: Initiative[];
   onInitiativesChange: (initiatives: Initiative[]) => void;
+  onCreateInitiative?: (initiative: any) => void;
 }
 
-export function RoadmapTimeline({ initiatives, onInitiativesChange }: RoadmapTimelineProps) {
+export function RoadmapTimeline({ initiatives, onInitiativesChange, onCreateInitiative }: RoadmapTimelineProps) {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedQuarter, setSelectedQuarter] = useState("");
   const [activeInitiative, setActiveInitiative] = useState<Initiative | null>(null);
@@ -37,13 +38,11 @@ export function RoadmapTimeline({ initiatives, onInitiativesChange }: RoadmapTim
     team: Team;
     quarter: string;
   }) => {
-    const initiative: Initiative = {
-      id: `init-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      ...newInitiative,
-    };
-    
-    onInitiativesChange([...initiatives, initiative]);
-    console.log("Initiative created:", initiative);
+    if (onCreateInitiative) {
+      onCreateInitiative(newInitiative);
+    } else {
+      console.log("Initiative created:", newInitiative);
+    }
   };
 
   const handleEditInitiative = (initiative: Initiative) => {
