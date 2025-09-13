@@ -2,6 +2,7 @@ import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
+import { useToast } from "@/hooks/use-toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RoadmapTimeline } from "@/components/RoadmapTimeline";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -10,6 +11,8 @@ import { type Initiative } from "@shared/schema";
 import NotFound from "@/pages/not-found";
 
 function RoadmapPage() {
+  const { toast } = useToast();
+  
   const { data: initiatives = [], isLoading } = useQuery({
     queryKey: ["/api/initiatives"],
     queryFn: () => fetch("/api/initiatives").then((res) => res.json()) as Promise<Initiative[]>,
@@ -27,6 +30,17 @@ function RoadmapPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/initiatives"] });
+      toast({
+        title: "Initiative created",
+        description: "Your new initiative has been added to the roadmap.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to create initiative. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -42,6 +56,41 @@ function RoadmapPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/initiatives"] });
+      toast({
+        title: "Initiative updated",
+        description: "Changes have been saved successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update initiative. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/initiatives/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error('Failed to delete initiative');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/initiatives"] });
+      toast({
+        title: "Initiative deleted",
+        description: "The initiative has been removed from the roadmap.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to delete initiative. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -51,6 +100,10 @@ function RoadmapPage() {
 
   const handleUpdateInitiative = (id: string, updates: any) => {
     updateMutation.mutate({ id, ...updates });
+  };
+
+  const handleDeleteInitiative = (id: string) => {
+    deleteMutation.mutate(id);
   };
 
   const handleInitiativesChange = (updatedInitiatives: Initiative[]) => {
@@ -81,6 +134,8 @@ function RoadmapPage() {
         initiatives={initiatives}
         onInitiativesChange={handleInitiativesChange}
         onCreateInitiative={handleCreateInitiative}
+        onUpdateInitiative={handleUpdateInitiative}
+        onDeleteInitiative={handleDeleteInitiative}
       />
     </div>
   );

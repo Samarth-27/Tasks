@@ -4,6 +4,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import { QuarterColumn } from "./QuarterColumn";
 import { InitiativeCard, type Initiative } from "./InitiativeCard";
 import { AddInitiativeDialog } from "./AddInitiativeDialog";
+import { EditInitiativeDialog } from "./EditInitiativeDialog";
 import { type Priority } from "./PriorityBadge";
 import { type Team } from "./TeamBadge";
 
@@ -11,11 +12,21 @@ interface RoadmapTimelineProps {
   initiatives: Initiative[];
   onInitiativesChange: (initiatives: Initiative[]) => void;
   onCreateInitiative?: (initiative: any) => void;
+  onUpdateInitiative?: (id: string, updates: any) => void;
+  onDeleteInitiative?: (id: string) => void;
 }
 
-export function RoadmapTimeline({ initiatives, onInitiativesChange, onCreateInitiative }: RoadmapTimelineProps) {
+export function RoadmapTimeline({ 
+  initiatives, 
+  onInitiativesChange, 
+  onCreateInitiative,
+  onUpdateInitiative,
+  onDeleteInitiative 
+}: RoadmapTimelineProps) {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedQuarter, setSelectedQuarter] = useState("");
+  const [selectedInitiative, setSelectedInitiative] = useState<Initiative | null>(null);
   const [activeInitiative, setActiveInitiative] = useState<Initiative | null>(null);
 
   // todo: remove mock functionality - quarters should come from props or config
@@ -46,8 +57,20 @@ export function RoadmapTimeline({ initiatives, onInitiativesChange, onCreateInit
   };
 
   const handleEditInitiative = (initiative: Initiative) => {
-    console.log("Edit initiative:", initiative);
-    // todo: implement edit functionality
+    setSelectedInitiative(initiative);
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateInitiativeDialog = (id: string, updates: any) => {
+    if (onUpdateInitiative) {
+      onUpdateInitiative(id, updates);
+    }
+  };
+
+  const handleDeleteInitiativeDialog = (id: string) => {
+    if (onDeleteInitiative) {
+      onDeleteInitiative(id);
+    }
   };
 
   const getInitiativesForQuarter = (quarterId: string) => {
@@ -171,6 +194,14 @@ export function RoadmapTimeline({ initiatives, onInitiativesChange, onCreateInit
         onOpenChange={setAddDialogOpen}
         quarter={selectedQuarter}
         onAdd={handleCreateInitiative}
+      />
+
+      <EditInitiativeDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        initiative={selectedInitiative}
+        onUpdate={handleUpdateInitiativeDialog}
+        onDelete={handleDeleteInitiativeDialog}
       />
     </div>
   );
